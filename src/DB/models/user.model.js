@@ -1,3 +1,4 @@
+//E:\ECO LINK\ecolink-backend\src\DB\models\user.model.js
 import { model, Schema } from "mongoose";
 
 const schema = new Schema({
@@ -12,6 +13,31 @@ const schema = new Schema({
         trim: true,
         required: true,
         lowercase: true
+    },
+
+    roles: [{
+        type: {
+            type: String,
+            enum: ['buyer', 'seller'],
+            required: true
+        },
+        isActive: {
+            type: Boolean,
+            default: false
+        },
+        sellerInfo: {
+            storeName: String,
+            phone: String,
+            location: String,
+            bankAccount: String,
+            commercialRegister: String
+        }
+    }],
+
+    activeRole: {
+        type: String,
+        enum: ['buyer', 'seller'],
+        default: 'buyer'
     },
 
     email: {
@@ -92,9 +118,56 @@ const schema = new Schema({
     toJSON: { virtuals: true }
 });
 
-
 // ================= VIRTUALS =================
 
+
+schema.virtual("currentRole").get(function () {
+    const activeRole = this.roles.find(r => r.isActive);
+    return activeRole ? activeRole.type : this.activeRole;
+});
+
+
+schema.virtual("isSeller").get(function () {
+    return this.roles.some(r => r.type === 'seller' && r.isActive);
+});
+
+schema.virtual("isBuyer").get(function () {
+    return this.roles.some(r => r.type === 'buyer' && r.isActive);
+});
+
+// ================= METHODS =================
+
+
+schema.methods.switchRole = async function(newRole) {
+
+    this.roles.forEach(role => {
+        role.isActive = false;
+    });
+    
+
+    const roleIndex = this.roles.findIndex(r => r.type === newRole);
+    if (roleIndex !== -1) {
+        this.roles[roleIndex].isActive = true;
+    } else {
+
+        this.roles.push({
+            type: newRole,
+            isActive: true,
+            ...(newRole === 'seller' && { sellerInfo: {} })
+        });
+    }
+    
+    this.activeRole = newRole;
+    await this.save();
+    return this.currentRole;
+};
+
+
+schema.methods.getActiveRoleData = function() {
+    return this.roles.find(r => r.isActive) || {};
+};
+
+// ================= VIRTUALS =================
 schema.virtual("fullName").get(function () {
     return `${this.firstName} ${this.lastName}`;
 });
@@ -117,6 +190,3 @@ schema.virtual("messages", {
 });
 
 export const User = model("User", schema);
-
-
-//E:\ECO LINK\ecolink-backend\src\DB\models\user.model.js

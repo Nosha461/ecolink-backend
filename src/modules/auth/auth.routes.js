@@ -1,10 +1,8 @@
 import express from 'express';
 import { validateRequest } from '../../middleware/validation.middleware.js';
 import * as authController from './auth.controller.js';
-import { validateRegister, validateLogin, validateRefreshToken } from './auth.validation.js';
-import { forgotPassword } from './auth.controller.js';
-import { verifyCode } from './auth.controller.js';
-import { resetPassword } from './auth.controller.js';
+import { validateRegister, validateLogin, validateRefreshToken, validateSwitchRole } from './auth.validation.js';
+import { isAuthenticated } from '../../middleware/auth.middleware.js';
 
 const router = express.Router();
 
@@ -12,9 +10,12 @@ router.post('/register', validateRequest(validateRegister), authController.regis
 router.post('/login', validateRequest(validateLogin), authController.login);
 router.post('/refresh-token', validateRequest(validateRefreshToken), authController.refreshToken);
 router.post('/logout', authController.logout);
-router.post('/forgot-password', forgotPassword);
-router.post('/verify-code', verifyCode);
-router.post('/reset-password', resetPassword);
+router.post('/forgot-password', authController.forgotPassword);
+router.post('/verify-code', authController.verifyCode);
+router.post('/reset-password', authController.resetPassword);
+
+router.use(isAuthenticated);
+router.put('/switch-role', validateRequest(validateSwitchRole), authController.switchRole);
 
 export default router;
 //E:\ECO LINK\ecolink-backend\src\modules\auth\auth.routes.js

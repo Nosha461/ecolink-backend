@@ -18,7 +18,7 @@ export const getProfile = async (userId) => {
 };
 
 export const updateProfile = async (userId, updates) => {
-  const allowed = ['name'];
+const allowed = ['firstName', 'lastName'];
   const filtered = {};
   for (const key of allowed) {
     if (updates[key] !== undefined) filtered[key] = updates[key].trim();
@@ -34,10 +34,10 @@ export const updateProfile = async (userId, updates) => {
 export const changePassword = async (userId, currentPassword, newPassword) => {
   const user = await User.findById(userId);
   if (!user) throw new Error('User not found', { cause: 404 });
-  const match = await comparePassword(currentPassword, user.passwordHash);
+  const match = await comparePassword(currentPassword, user.password);
   if (!match) throw new Error('Current password is incorrect', { cause: 401 });
   const passwordHash = await hashPassword(newPassword);
-  user.passwordHash = passwordHash; user.credentialsUpdatedAt = Date.now();
+  user.password = passwordHash;
   user.credentialsUpdatedAt = Date.now();
   user.credentialsUpdatedAt = new Date();
   await user.save();
