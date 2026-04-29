@@ -2,6 +2,7 @@ import express from 'express';
 import authRoutes from '../modules/auth/auth.routes.js';
 import userRoutes from '../modules/user/user.routes.js';
 import wasteRoutes from '../modules/waste/waste.routes.js';
+import categoryRoutes from '../modules/wasteCategory/category.routes.js';
 import ordersRoutes from '../modules/orders/orders.routes.js';
 import negotiationsRoutes from '../modules/negotiations/negotiations.routes.js';
 import messagesRoutes from '../modules/messages/messages.routes.js';
@@ -17,6 +18,7 @@ router.get('/health', (req, res) => {
 router.use('/auth', authRoutes);
 router.use('/user', userRoutes);
 router.use('/waste', wasteRoutes);
+router.use('/category', categoryRoutes);
 router.use('/orders', ordersRoutes);
 router.use('/negotiations', negotiationsRoutes);
 router.use('/messages', messagesRoutes);
