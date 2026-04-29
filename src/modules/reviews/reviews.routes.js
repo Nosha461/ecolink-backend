@@ -6,8 +6,8 @@ import { validateCreateReview } from './reviews.validation.js';
 
 const router = express.Router();
 
-router.get('/', reviewsController.list);
-router.post('/', isAuthenticated, validateRequest(validateCreateReview), reviewsController.create);
+router.get('/list-review', reviewsController.list);
+router.post('/add-review', isAuthenticated, validateRequest(validateCreateReview), reviewsController.create);
 
 export default router;
 
